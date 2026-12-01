@@ -68,7 +68,7 @@ _ksba_asntime_to_iso (const char *buffer, size_t length, int is_utctime,
     return gpg_error (GPG_ERR_INV_TIME);
 
   s = buffer;
-  if (n==12 || n == 10 ) /* UTCTime with or without seconds. */
+  if (is_utctime) /* UTCTime with or without seconds. */
     {
       year = atoi_2 (s);
       timebuf[0] = year < 50? '2': '1';
@@ -82,7 +82,8 @@ _ksba_asntime_to_iso (const char *buffer, size_t length, int is_utctime,
       s += 8;
     }
   timebuf[8] = 'T';
-  if (n == 10) /* UTCTime w/0 seconds. */
+  if (n == 10 || (!is_utctime && n == 12))
+    /* UTCTime w/o seconds or GeneralizedTime w/o seconds.  */
     {
       memcpy (timebuf+9, s, 4);
       timebuf[13] = timebuf[14] = '0';
