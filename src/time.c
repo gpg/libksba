@@ -59,12 +59,11 @@ _ksba_asntime_to_iso (const char *buffer, size_t length, int is_utctime,
   *timebuf = 0;
   for (s=buffer, n=0; n < length && digitp (s); n++, s++)
     ;
-  if (is_utctime)
-    {
-      if ((n != 10 && n != 12) || *s != 'Z')
-        return gpg_error (GPG_ERR_INV_TIME);
-    }
-  else if ((n != 12 && n != 14) || *s != 'Z')
+  if (n + 1 != length || *s != 'Z')
+    return gpg_error (GPG_ERR_INV_TIME);
+  if (is_utctime && (n != 10 && n != 12))
+    return gpg_error (GPG_ERR_INV_TIME);
+  else if (!is_utctime && (n != 12 && n != 14))
     return gpg_error (GPG_ERR_INV_TIME);
 
   s = buffer;
