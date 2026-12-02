@@ -928,8 +928,10 @@ parse_to_next_update (ksba_crl_t crl)
   if (err)
     return err;
   HASH (tmpbuf, ti.nhdr+ti.length);
-  _ksba_asntime_to_iso (tmpbuf+ti.nhdr, ti.length,
-                        ti.tag == TYPE_UTC_TIME, crl->this_update);
+  err = _ksba_asntime_to_iso (tmpbuf+ti.nhdr, ti.length,
+                              ti.tag == TYPE_UTC_TIME, crl->this_update);
+  if (err)
+    return err;
 
   /* Read the optional nextUpdate time.  */
   err = _ksba_ber_read_tl (crl->reader, &ti);
@@ -955,8 +957,10 @@ parse_to_next_update (ksba_crl_t crl)
       if (err)
         return err;
       HASH (tmpbuf, ti.nhdr+ti.length);
-      _ksba_asntime_to_iso (tmpbuf+ti.nhdr, ti.length,
-                            ti.tag == TYPE_UTC_TIME, crl->next_update);
+      err = _ksba_asntime_to_iso (tmpbuf+ti.nhdr, ti.length,
+                                  ti.tag == TYPE_UTC_TIME, crl->next_update);
+      if (err)
+        return err;
       err = _ksba_ber_read_tl (crl->reader, &ti);
       if (err)
         return err;
@@ -1147,8 +1151,10 @@ parse_crl_entry (ksba_crl_t crl, int *got_entry)
     return err;
   HASH (tmpbuf, ti.nhdr+ti.length);
 
-  _ksba_asntime_to_iso (tmpbuf+ti.nhdr, ti.length,
-                        ti.tag == TYPE_UTC_TIME, crl->item.revocation_date);
+  err = _ksba_asntime_to_iso (tmpbuf+ti.nhdr, ti.length,
+                              ti.tag == TYPE_UTC_TIME, crl->item.revocation_date);
+  if (err)
+    return err;
 
   /* if there is still space we must parse the optional entryExtensions */
   if (ndef)
