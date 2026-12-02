@@ -976,12 +976,14 @@ parse_to_next_update (ksba_crl_t crl)
           if (!tbs_ndef)
             {
               if (tbs_len < ti.nhdr)
-            return gpg_error (GPG_ERR_BAD_BER);
+                return gpg_error (GPG_ERR_BAD_BER);
               tbs_len -= ti.nhdr;
               if (!ti.ndef && tbs_len < ti.length)
                 return gpg_error (GPG_ERR_BAD_BER);
               tbs_len -= ti.length;
             }
+          if (!ti.ndef && !ti.length)
+            return gpg_error (GPG_ERR_INV_CRL_OBJ);
           crl->state.have_seqseq = 1;
           crl->state.seqseq_ndef = ti.ndef;
           crl->state.seqseq_len  = ti.length;
